@@ -1,29 +1,69 @@
-:root {
-  --text: #3f3f46;
-  --text-h: #18181b;
-  --bg: #fafafa;
-  --panel-bg: #fff;
-  --border: #e4e4e7;
-  --accent: #6d28d9;
-  --accent-hover: #5b21b6;
-  --error: #b91c1c;
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/*
+ * AlertHub — design system.
+ *
+ * Tokens and component styles taken from the Claude Design redesign artboard. The class
+ * names are the ones the pages already used, so the visual change lives almost entirely in
+ * this file rather than in the components.
+ *
+ * Dark only, deliberately: the design commits to one palette rather than defining a pair,
+ * and a half-derived light theme would look worse than none.
+ */
 
-  font: 15px/145% var(--sans);
-  color-scheme: light dark;
+:root {
+  /* Surfaces, darkest to lightest. */
+  --bg: #07070b;
+  --bg-sidebar: #0a0a10;
+  --panel: #0d0d14;
+  --raised: #16161f;
+
+  /* Four levels, and the order matters: the design gets its depth from dividers that
+     recede as they nest. Flattening them to one value is what makes a rebuild look flat. */
+  --border-shell: #1c1c26;   /* sidebar edge, header underline */
+  --border: #1f1f29;         /* panel and card outer edge */
+  --border-inner: #1a1a23;   /* divider under a panel header */
+  --border-row: #15151d;     /* divider between rows */
+  --border-strong: #23232e;  /* inputs, chips */
+  --border-loud: #33333f;    /* raised buttons */
+  --rule: #3c3c4c;           /* the faint separator glyph between meta items */
+
+  /* Text, brightest to faintest. */
+  --text: #ececf1;
+  --text-2: #9a9aab;
+  --text-3: #8b8b9a;
+  --muted: #6e6e82;
+  --faint: #55556b;
+
+  --accent: #863bff;
+  --accent-wash: rgba(134, 59, 255, 0.16);
+  --accent-text: #a97bff;
+  --accent-text-hover: #c4a4ff;
+  --accent-hover: #7429f5;
+
+  /* Incident vocabulary: firing, degraded, healthy, informational. */
+  --danger: #ff4d5e;
+  --danger-wash: rgba(255, 77, 94, 0.14);
+  --danger-text: #ff7a87;
+  --warn: #ff9f45;
+  --warn-wash: rgba(255, 159, 69, 0.14);
+  --warn-border: rgba(255, 159, 69, 0.32);
+  --ok: #34d399;
+  --ok-wash: rgba(52, 211, 153, 0.14);
+  --info: #47bfff;
+  --info-wash: rgba(71, 191, 255, 0.14);
+
+  --sans: 'Instrument Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --sidebar-w: 238px;
+  --radius-control: 9px;
+  --radius-card: 13px;
+  --radius-panel: 14px;
+
+  font: 400 16px/1.5 var(--sans);
+  color-scheme: dark;
   color: var(--text);
   background: var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #d4d4d8;
-    --text-h: #f4f4f5;
-    --bg: #18181b;
-    --panel-bg: #212126;
-    --border: #303036;
-  }
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -32,123 +72,326 @@
 
 body {
   margin: 0;
+  background: var(--bg);
 }
 
 h1, h2, h3 {
-  color: var(--text-h);
+  color: #fff;
   font-weight: 600;
+  margin: 0;
 }
 
+h1 { font-size: 27px; letter-spacing: -0.025em; }
+h2 { font-size: 22px; letter-spacing: -0.4px; }
+h3 { font-size: 15px; letter-spacing: -0.15px; }
+
+p { margin: 0; }
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+a:hover { color: var(--accent-text-hover); text-decoration: none; }
+
+/* --- controls --- */
+
 button {
-  font: inherit;
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--accent);
-  color: #fff;
+  font: 500 14px var(--sans);
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  color: var(--text);
   cursor: pointer;
+  transition: background 120ms, border-color 120ms;
 }
 
 button:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: #1d1d28;
+  border-color: var(--border-loud);
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-input, select {
-  font: inherit;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--panel-bg);
-  color: var(--text);
+/* The one loud action on a screen. */
+button[type='submit'] {
+  font: 600 13px var(--sans);
+  padding: 9px 13px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
 }
 
-a {
-  color: var(--accent);
+button[type='submit']:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+
+input, select {
+  font: 400 15px var(--sans);
+  line-height: 20px;
+  height: 46px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #2a2a36;
+  background: #101017;
+  color: var(--text);
+  outline: none;
+}
+
+input::placeholder { color: var(--faint); }
+
+/* The design focuses with a ring rather than an outline, which keeps the 10px radius. */
+input:focus-visible, select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(134, 59, 255, 0.16);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  height: auto;
+}
+
+label {
+  color: var(--text-2);
 }
 
 .error-text {
-  color: var(--error);
+  color: var(--danger-text);
+  font-size: 14px;
 }
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--accent-text);
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-button:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+/* --- app shell: fixed sidebar, scrolling main --- */
 
 .app-shell {
   min-height: 100svh;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   display: flex;
   flex-direction: column;
+  gap: 22px;
+  padding: 20px 14px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-shell);
 }
 
-.app-header {
+.brand {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--border);
+  gap: 11px;
+  padding: 4px 8px;
 }
 
-.app-header nav {
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.15px;
+}
+
+/* Tenant, and the Admin marker beside Staff. Same shape, different weight of meaning. */
+.tag {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--border-loud);
+  border-radius: 5px;
+  font: 600 10px/1.4 var(--mono);
+  letter-spacing: 0.88px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.nav-group {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.app-header nav a {
-  text-decoration: none;
-  color: var(--text);
+.nav-heading {
+  padding: 6px 9px 4px;
+  font: 600 10px var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.nav-group + .nav-group .nav-heading {
+  padding-top: 14px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
   font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
 }
 
-.app-header nav a.active {
-  color: var(--accent);
+.nav-item:hover {
+  background: var(--raised);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-item.active {
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+
+.nav-item svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .app-user {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.app-user:hover {
+  background: #13131b;
+}
+
+.app-user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, var(--accent), var(--info));
+  color: var(--bg-sidebar);
+  font: 600 11px var(--sans);
+  flex: none;
+}
+
+.app-user-email {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.icon-button {
+  margin-left: auto;
+  padding: 5px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* --- main column --- */
+
+.app-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-content {
   flex: 1;
-  padding: 24px;
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.login-page {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.login-form {
+  padding: 26px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 320px;
-  padding: 32px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel-bg);
+  gap: 20px;
+  min-width: 0;
 }
 
-.login-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-}
+/* --- page header --- */
 
-.inline-form {
+.page-head {
   display: flex;
-  gap: 8px;
-  margin: 16px 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
   flex-wrap: wrap;
 }
+
+.page-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-sub {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+/* A sentence that explains rather than labels wants a measure, not the full column. */
+.page-sub-wide {
+  max-width: 640px;
+  text-wrap: pretty;
+}
+
+/* --- panels and cards --- */
 
 .card-list {
   list-style: none;
@@ -158,212 +401,677 @@ a {
   flex-direction: column;
   gap: 10px;
   flex: 1;
+  min-width: 0;
 }
 
 .card {
+  background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 16px;
-  background: var(--panel-bg);
+  border-radius: var(--radius-card);
+  padding: 15px 17px;
 }
 
 .card-selected {
   border-color: var(--accent);
-}
-
-.link-button {
-  background: none;
-  border: none;
-  color: var(--accent);
-  padding: 0;
-  cursor: pointer;
-}
-
-.split-panel {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
-
-.policy-detail {
-  flex: 1.5;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-  background: var(--panel-bg);
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.data-table th, .data-table td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.data-table .actions {
-  display: flex;
-  gap: 6px;
-}
-
-/* --- incident detail and on-call --- */
-
-.muted {
-  color: color-mix(in srgb, var(--text) 60%, transparent);
-  font-weight: 400;
+  background: #101019;
 }
 
 .fact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
   gap: 12px;
-  margin: 16px 0;
-  padding: 16px;
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
 }
 
-.fact-grid dt {
-  font-size: 12px;
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.fact-label {
+  font: 600 11px var(--sans);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--text) 60%, transparent);
+  color: var(--muted);
 }
 
-.fact-grid dd {
-  margin: 2px 0 0;
-  color: var(--text-h);
+.fact-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
 }
 
-/* Three states worth telling apart at a glance: covered, a gap, and out of tiers. */
-.banner-ok,
-.banner-warn,
-.banner-danger {
-  margin: 12px 0;
-  padding: 10px 14px;
-  border-radius: 6px;
-  border-left: 3px solid;
+/* --- escalation chain --- */
+
+.tier-body { padding: 6px 18px 18px; }
+
+.live-note {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-3);
 }
 
-.banner-ok {
-  background: color-mix(in srgb, #16a34a 10%, var(--panel-bg));
-  border-color: #16a34a;
+.dot-live {
+  background: var(--ok);
+  animation: ahBlink 2s infinite;
 }
 
-.banner-warn {
-  background: color-mix(in srgb, #d97706 12%, var(--panel-bg));
-  border-color: #d97706;
+@keyframes ahBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
 }
 
-.banner-danger {
-  background: color-mix(in srgb, var(--error) 12%, var(--panel-bg));
-  border-color: var(--error);
-}
-
-.tier-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
+/* A rail down the left carries the tier number and the line joining it to the next, so the
+   chain reads as a sequence rather than as a stack of cards. */
 .tier {
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.tier-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tier-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--raised);
+  border: 1px solid var(--border-loud);
+  display: grid;
+  place-items: center;
+  font: 600 10px var(--mono);
+  color: var(--text-2);
+  flex: none;
+}
+
+/* A tier that reached nobody is marked on the rail too, so it is visible while scanning
+   the numbers rather than only on reading the callout. */
+.tier-mark.is-hollow {
+  border-color: var(--warn-border);
+  background: var(--warn-wash);
+  color: var(--warn);
+}
+
+.tier-line {
+  flex: 1;
+  width: 1px;
+  background: #22222c;
+  min-height: 18px;
+}
+
+.tier-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-bottom: 4px;
+  min-width: 0;
 }
 
 .tier-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
-.recipient-list {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
+.tier-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.recipient-list li {
-  padding: 3px 0;
-}
-
-.pill {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
+.tier-after {
   font-size: 12px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  color: var(--faint);
 }
 
-.pill-quiet {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
-  color: color-mix(in srgb, var(--text) 80%, transparent);
+.tier-hollow {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--warn-border);
+  background: rgba(255, 159, 69, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d8b693;
 }
 
-.pill-warn {
-  background: color-mix(in srgb, #d97706 18%, transparent);
-  color: #b45309;
-}
-
-.inline-form label {
-  display: inline-flex;
+.tier-target {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
-/* --- staff --- */
-
-/*
- * Three columns on purpose rather than auto-fit: it puts the identity fields on one row and
- * the two roles side by side on the next. Letting them wrap apart separates the one pair
- * this screen exists to have people compare.
- */
-.staff-form {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  align-items: end;
-  margin: 16px 0;
-  padding: 16px;
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+.avatar-tier {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+  background: var(--border-shell);
+  color: #a9a9bc;
 }
 
-.staff-form label {
+.tier-target-name {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.tier-target-email {
+  font: 400 12px var(--mono);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Why this person was reached — named, by role, or on call. */
+.source-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #17171f;
+  color: var(--text-3);
+  border: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+/* --- timeline --- */
+
+.timeline {
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
+  gap: 14px;
 }
 
-.staff-form .hint {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 13px;
+.timeline-event {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 12px;
 }
 
-@media (max-width: 700px) {
-  .staff-form {
-    grid-template-columns: 1fr;
+.timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-loud);
+  margin-top: 5px;
+}
+
+.timeline-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.timeline-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.timeline-type {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.timeline-at {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+}
+
+.timeline-detail {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+
+/* --- on-call --- */
+
+/* A panel whose body is padded rather than divided into rows. */
+.panel-pad {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-head-flush {
+  padding: 0;
+  border-bottom: none;
+}
+
+.oncall-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+/* Nobody on call is not an empty state — it is the finding. */
+.oncall-now.is-gap {
+  border-color: var(--warn-border);
+  background: var(--warn-wash);
+}
+
+.avatar-now {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.oncall-now-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.oncall-now-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.oncall-now.is-gap .oncall-now-title { color: var(--warn); }
+
+.oncall-now-detail {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* --- the 72-hour timeline --- */
+
+.gantt {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gantt-ticks {
+  display: flex;
+  justify-content: space-between;
+  font: 400 11px var(--mono);
+  color: var(--faint);
+}
+
+.gantt-track {
+  position: relative;
+  height: 42px;
+  border-radius: 10px;
+  background: #101017;
+  border: 1px solid var(--border-shell);
+  overflow: hidden;
+}
+
+.gantt-bar {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 7px;
+  background: rgba(154, 154, 171, 0.14);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* The shift covering this minute is the one being asked about. */
+.gantt-bar.is-now {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.gantt-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--danger);
+}
+
+.gantt-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.gantt-legend-mark {
+  width: 12px;
+  height: 2px;
+  background: var(--danger);
+}
+
+.gantt-empty { color: var(--muted); }
+
+/* --- roster --- */
+
+.roster-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1fr 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+}
+
+.roster-head {
+  border-bottom: 1px solid var(--border-inner);
+  font: 600 11px var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.roster-row { border-bottom: 1px solid var(--border-row); }
+
+.roster-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar-roster {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+}
+
+.roster-who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.roster-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.roster-email {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Monospace so start and end times line up as a column and can be compared by eye. */
+.roster-time {
+  font: 400 12px var(--mono);
+  color: #b8b8c6;
+}
+
+.roster-zone {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.roster-remove {
+  justify-self: end;
+  font: 500 12px var(--sans);
+  color: var(--muted);
+}
+
+.roster-remove:hover:not(:disabled) { color: var(--danger-text); }
+
+.roster-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  background: #0b0b11;
+  border-top: 1px solid var(--border-inner);
+}
+
+.roster-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 600 11px var(--sans);
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.roster-form input,
+.roster-form select {
+  font: 400 14px var(--sans);
+  line-height: 20px;
+  height: 40px;
+  padding: 9px 11px;
+  border-radius: var(--radius-control);
+}
+
+.roster-form button[type='submit'] {
+  font: 600 13px var(--sans);
+  padding: 11px 15px;
+  border-radius: var(--radius-control);
+}
+
+.roster-note {
+  font-size: 12px;
+  color: var(--faint);
+  max-width: 300px;
+  line-height: 1.45;
+}
+
+@media (max-width: 860px) {
+  .roster-grid {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
   }
+  .roster-head { display: none; }
+  .roster-who { grid-column: 1 / -1; }
 }
 
-/* Counts of who each role sweep would actually reach; sits with the table it describes. */
-.coverage {
+/* --- escalation policies --- */
+
+.policy-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.policy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.policy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  height: auto;
+}
+
+.policy-card:hover:not(:disabled) {
+  background: #101019;
+  border-color: var(--border-loud);
+}
+
+.policy-card.is-on,
+.policy-card.is-on:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #101019;
+}
+
+.policy-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.policy-card-pills {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 16px 0 8px;
+}
+
+/* Dashed, because it adds a thing rather than being one. */
+.policy-add {
+  border: 1px dashed #2a2a36;
+  border-radius: var(--radius-card);
+  background: none;
+  padding: 14px;
+  color: var(--text-3);
+  font: 500 13px var(--sans);
+  height: auto;
+}
+
+.policy-add:hover:not(:disabled) {
+  background: none;
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.policy-new-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.policy-new-form input {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 14px;
+  height: 40px;
+  padding: 9px 11px;
+  border-radius: var(--radius-control);
+}
+
+.policy-title { font-size: 16px; }
+
+.policy-summary { margin-left: 0; }
+
+.policy-delete {
+  font: 500 12px var(--sans);
+  color: var(--muted);
+}
+
+.policy-delete:hover:not(:disabled) { color: var(--danger-text); }
+
+.panel-error {
+  padding: 0 18px;
+  color: var(--danger-text);
   font-size: 13px;
+}
+
+/* Each tier is a card on the rail, rather than a bare block — this screen is for editing
+   them, so they need edges to act on. */
+.tier-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #0f0f17;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.assign-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* A square mark for the three targeting modes, so a tier can be read without the words. */
+.assign-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font: 600 10px var(--sans);
+  flex: none;
+}
+
+.assign-mark svg { width: 13px; height: 13px; }
+
+.assign-mark-user { background: var(--accent-wash); color: var(--accent-text); }
+.assign-mark-role { background: rgba(71, 191, 255, 0.14); color: var(--info); }
+.assign-mark-oncall { background: var(--ok-wash); color: var(--ok); }
+
+.assign-label {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.assign-meta {
+  font: 400 12px var(--mono);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assign-add {
+  align-self: flex-start;
+  font: 500 12px var(--sans);
+}
+
+.assign-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.assign-form select {
+  font-size: 14px;
+  height: 40px;
+  padding: 9px 11px;
+  border-radius: var(--radius-control);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.tier-hollow-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 9px;
 }
