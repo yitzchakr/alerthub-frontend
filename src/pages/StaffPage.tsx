@@ -174,7 +174,7 @@ export function StaffPage() {
                 <span
                   className={
                     person.permissionRole === PermissionRole.Admin
-                      ? 'pill pill-auth'
+                      ? 'pill pill-auth pill-accent'
                       : 'pill pill-auth pill-quiet'
                   }
                 >
@@ -183,7 +183,7 @@ export function StaffPage() {
 
                 {departed ? (
                   <span
-                    className="staff-note"
+                    className="pill pill-role pill-warn"
                     title={`Left ${formatDeparture(person.deactivatedAt!)}`}
                   >
                     departed
@@ -321,7 +321,7 @@ function CoverageStrip({ active }: { active: UserSummaryDto[] }) {
         return (
           <span
             key={role}
-            className={count === 0 ? 'pill pill-auth pill-warn' : 'pill pill-auth pill-quiet'}
+            className={count === 0 ? 'pill pill-warn' : 'pill pill-ok'}
             title={
               count === 0
                 ? `A tier paging ${EscalationRoleLabel[role]} would reach nobody.`

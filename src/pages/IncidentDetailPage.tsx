@@ -18,23 +18,10 @@ import {
 } from '../api/types';
 import type { IncidentDetailDto, IncidentEscalationDto } from '../api/types';
 import { useAuth } from '../context/AuthContext';
+import { severityBadge, statusPill } from '../incidentStyle';
 
 /** Escalation lands while you are looking at the page, so the page keeps up on its own. */
 const REFRESH_INTERVAL_MS = 10_000;
-
-const severityBadge: Record<IncidentSeverity, string> = {
-  [IncidentSeverity.P1_Critical]: 'badge-sev badge-sev-p1',
-  [IncidentSeverity.P2_High]: 'badge-sev badge-sev-p2',
-  [IncidentSeverity.P3_Medium]: 'badge-sev badge-sev-p3',
-  [IncidentSeverity.P4_Low]: 'badge-sev badge-sev-p4',
-};
-
-const statusPill: Record<IncidentStatus, string> = {
-  [IncidentStatus.Triggered]: 'pill pill-danger',
-  [IncidentStatus.Acknowledged]: 'pill pill-warn',
-  [IncidentStatus.Investigating]: 'pill pill-info',
-  [IncidentStatus.Resolved]: 'pill pill-ok',
-};
 
 /**
  * The hero is tinted by how much trouble the incident is in, so the top of the page answers
@@ -128,7 +115,7 @@ export function IncidentDetailPage() {
     }
   }
 
-  if (loading) return <p className="muted">Loading...</p>;
+  if (loading) return <p className="page-empty">Loading...</p>;
 
   if (error && !incident) {
     return (
@@ -139,7 +126,7 @@ export function IncidentDetailPage() {
     );
   }
 
-  if (!incident) return <p className="muted">Incident not found.</p>;
+  if (!incident) return <p className="page-empty">Incident not found.</p>;
 
   const canAck = incident.status === IncidentStatus.Triggered;
   const canInvestigate = incident.status === IncidentStatus.Acknowledged;
@@ -261,7 +248,10 @@ export function IncidentDetailPage() {
                 {step.done ? '✓' : ''}
               </span>
               <span className={`step-label${step.done ? ' is-done' : ''}`}>{step.label}</span>
-              {i < all.length - 1 && <span className="step-line" />}
+              {/* The connector lights once the step it leads to has been reached. */}
+              {i < all.length - 1 && (
+                <span className={`step-line${all[i + 1].done ? ' is-done' : ''}`} />
+              )}
             </div>
           ))}
         </div>
@@ -300,7 +290,7 @@ export function IncidentDetailPage() {
           </div>
           <div className="tier-body">
             {incident.escalations.length === 0 ? (
-              <p className="muted">
+              <p className="tier-none">
                 No tier has fired yet.
                 {incident.escalationPolicyName
                   ? ' The first is still inside its delay.'
@@ -348,17 +338,25 @@ function Tier({ escalation, last }: { escalation: IncidentEscalationDto; last: b
   return (
     <div className="tier">
       <div className="tier-rail">
-        <span className={`tier-mark${reachedNobody ? ' is-hollow' : ''}`}>{escalation.level}</span>
+        <span
+          className={`tier-mark ${reachedNobody ? 'is-hollow' : escalation.notifiedAt ? 'is-fired' : ''}`}
+        >
+          {escalation.level}
+        </span>
         {!last && <span className="tier-line" />}
       </div>
 
       <div className="tier-col">
         <div className="tier-head">
           <span className="tier-name">Tier {escalation.level}</span>
-          {escalation.notifiedAt ? (
-            <span className="pill pill-quiet">sent {at(escalation.notifiedAt)}</span>
+          {!escalation.notifiedAt ? (
+            <span className="pill pill-sm pill-warn">
+              claimed, not sent · {escalation.attempts} tries
+            </span>
+          ) : reachedNobody ? (
+            <span className="pill pill-sm pill-warn">reached nobody</span>
           ) : (
-            <span className="pill pill-warn">claimed, not sent · {escalation.attempts} tries</span>
+            <span className="pill pill-sm pill-accent">paged {at(escalation.notifiedAt)}</span>
           )}
           <span className="tier-after">escalates after {escalation.escalateAfterMinutes}m</span>
         </div>

@@ -51,6 +51,22 @@
   --info: #47bfff;
   --info-wash: rgba(71, 191, 255, 0.14);
 
+  /* Severity has its own scale, separate from status: P3 is yellow, not the info blue, and
+     P4 is a grey that still reads as a value rather than as disabled. */
+  --sev-p1: #ff4d5e;
+  --sev-p1-wash: rgba(255, 77, 94, 0.14);
+  --sev-p2: #ff9f45;
+  --sev-p2-wash: rgba(255, 159, 69, 0.14);
+  --sev-p3: #ffd84d;
+  --sev-p3-wash: rgba(255, 216, 77, 0.13);
+  --sev-p4: #8b8b9a;
+  --sev-p4-wash: rgba(139, 139, 154, 0.14);
+
+  /* The softer foregrounds that sit on a wash. */
+  --ok-text: #5fe3ae;
+  --info-text: #7ed2ff;
+  --warn-text: #ffc38a;
+
   --sans: 'Instrument Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
@@ -391,7 +407,535 @@ label {
   text-wrap: pretty;
 }
 
-/* --- panels and cards --- */
+/* --- page rhythm --- */
+
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: ahRise 260ms ease both;
+}
+
+/* Every screen but the overview runs 2px tighter. */
+.page-stack-tight { gap: 18px; }
+
+@keyframes ahRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-stack { animation: none; }
+}
+
+.mono { font-family: var(--mono); }
+
+/* The separator glyph between meta items: present, but quieter than either side. */
+.rule { color: var(--rule); }
+
+/* --- panels --- */
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--border-inner);
+}
+
+.panel-head h2 {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.panel-head-action { margin-left: auto; }
+
+.panel-count {
+  font: 400 11px var(--mono);
+  color: var(--muted);
+}
+
+.panel-empty {
+  padding: 22px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.panel-allclear {
+  padding: 34px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.panel-allclear-head {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.panel-row:last-child { border-bottom: none; }
+
+.panel-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.panel-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.panel-row-title:hover { color: var(--accent-text); }
+
+.panel-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.panel-row-meta-clip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-row-aside {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* A person on a row: avatar, name, one line of context. Tighter than an incident row. */
+.panel-row-person {
+  flex-wrap: nowrap;
+  gap: 11px;
+  padding: 13px 17px;
+}
+
+.panel-row-person .panel-row-main {
+  flex: 1;
+  gap: 0;
+}
+
+.panel-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.panel-row-name.is-gap { color: var(--warn-text); }
+
+/* A full-width link closing a panel, rather than a button floating inside it. */
+.panel-foot {
+  display: block;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.panel-foot:hover { background: #13131b; }
+
+/* A callout, not a list panel: it is tinted and padded, with no dividers, because its job
+   is to be noticed rather than scanned. */
+.panel-attention {
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, rgba(255, 159, 69, 0.1), rgba(255, 159, 69, 0.03));
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.panel-attention-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--warn);
+}
+
+.panel-attention-head h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--warn-text);
+}
+
+.panel-attention-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.panel-attention-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.panel-attention-detail {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #a79a8e;
+  text-wrap: pretty;
+}
+
+/* --- severity and status --- */
+
+/* The stripe down the left of an incident row. Colour is set inline per severity. */
+.sev-bar {
+  width: 3px;
+  height: 34px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.sev-bar-sm { height: 26px; }
+
+/* Severity is a code, so it is squared and monospaced. */
+.badge-sev {
+  font: 600 11px/1.45 var(--mono);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.badge-sev-p1 { background: var(--sev-p1-wash); color: var(--sev-p1); }
+.badge-sev-p2 { background: var(--sev-p2-wash); color: var(--sev-p2); }
+.badge-sev-p3 { background: var(--sev-p3-wash); color: var(--sev-p3); }
+.badge-sev-p4 { background: var(--sev-p4-wash); color: var(--sev-p4); }
+
+/* Status is a state, so it is a round pill. */
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pill-danger { background: var(--danger-wash); color: var(--danger-text); }
+.pill-accent { background: var(--accent-wash); color: var(--accent-text-hover); }
+.pill-info { background: var(--info-wash); color: var(--info-text); }
+.pill-ok { background: var(--ok-wash); color: var(--ok-text); }
+.pill-warn { background: var(--warn-wash); color: var(--warn); }
+
+.pill-quiet {
+  font-size: 11px;
+  padding: 3px 9px;
+  background: #17171f;
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
+}
+
+/* The smaller pill a card carries: a count, not a state. */
+.pill-sm {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+}
+
+/* Only a state that is still paging somebody moves. */
+.pill-pulse { animation: ahPulse 2.4s infinite; }
+
+@keyframes ahPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(255, 77, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-pulse { animation: none; }
+}
+
+/* --- avatar sizes --- */
+
+.avatar-sm { width: 24px; height: 24px; font-size: 10px; }
+.avatar-row { width: 30px; height: 30px; font-size: 11px; }
+
+/* Nobody there. Warn rather than grey, because an empty seat is the finding. */
+.avatar-empty {
+  background: rgba(255, 159, 69, 0.18);
+  color: var(--warn);
+}
+
+/* --- overview --- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px 17px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.stat-value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stat-value-danger { color: var(--danger-text); }
+.stat-value-critical { color: var(--danger); }
+.stat-value-warn { color: var(--warn); }
+.stat-value-ok { color: var(--ok-text); }
+
+.stat-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-foot {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Two columns that fall to one, from a floor rather than a breakpoint, so the panels are
+   never squeezed narrower than a row can be read at. */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.overview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* --- secondary actions and inline forms --- */
+
+/* A page's own action when it is not the one loud submit: raised, and it borrows the accent
+   only on hover. */
+.btn-raised {
+  font: 600 13px var(--sans);
+  padding: 10px 14px;
+  border-color: var(--border-loud);
+}
+
+.btn-raised:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+
+.page-empty {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* An add-something form: a row of labelled fields that wraps from a floor, ending in the
+   submit. On its own it is a card; inside a panel it becomes the panel's footer. */
+.staff-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 16px 18px;
+  background: #0b0b11;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+
+.panel > .staff-form {
+  border: none;
+  border-top: 1px solid var(--border-inner);
+  border-radius: 0;
+}
+
+.staff-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font: 600 11px/14px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.staff-form input,
+.staff-form select {
+  font: 400 14px var(--sans);
+  line-height: 20px;
+  height: 40px;
+  padding: 9px 11px;
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+.staff-form button[type='submit'] {
+  height: 40px;
+  padding: 0 15px;
+}
+
+/* --- services --- */
+
+/* auto-fill rather than auto-fit: one or two services keep card width instead of
+   stretching across the page. */
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr));
+  gap: 14px;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  transition: border-color 140ms, transform 140ms;
+}
+
+.service-card:hover {
+  border-color: var(--border-loud);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card { transition: none; }
+  .service-card:hover { transform: none; }
+}
+
+.service-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.service-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.service-name {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: 600 16px var(--sans);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.service-name:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-text);
+}
+
+.service-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+
+.service-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.service-card-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Pinned to the bottom so the footers line up across a row whatever the descriptions do. */
+.service-card-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-inner);
+  min-width: 0;
+}
+
+.service-oncall {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-oncall-gap { color: var(--warn-text); }
+
+/* --- cards --- */
 
 .card-list {
   list-style: none;
@@ -1074,4 +1618,646 @@ label {
   gap: 9px;
   padding: 10px 12px;
   border-radius: 9px;
+}
+
+/* --- shared bits: chips, dots, action buttons --- */
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.live-note .dot { width: 5px; height: 5px; }
+
+/* Filters are round (a narrowing of the same list); tabs are squared (a different list). */
+.filter-row,
+.tab-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tab-row { gap: 9px; }
+
+.filter-pill,
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px var(--sans);
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text-2);
+}
+
+.filter-pill {
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+
+.tab {
+  padding: 8px 13px;
+  border-radius: var(--radius-control);
+}
+
+.filter-pill:hover:not(:disabled),
+.tab:hover:not(:disabled) {
+  background: #13131b;
+  border-color: var(--border-loud);
+  color: var(--text);
+}
+
+.filter-pill.is-on,
+.tab.is-on,
+.filter-pill.is-on:hover:not(:disabled),
+.tab.is-on:hover:not(:disabled) {
+  background: var(--accent-wash);
+  border-color: rgba(134, 59, 255, 0.4);
+  color: #d6c2ff;
+}
+
+.tab-count {
+  font: 400 11px var(--mono);
+  color: var(--muted);
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* The one loud action when it is not a form submit. */
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+
+/* Investigating is the info state, so its button borrows info on hover, not the accent. */
+.btn-investigate {
+  border-color: var(--border-loud);
+}
+
+.btn-investigate:hover:not(:disabled) {
+  border-color: var(--info);
+}
+
+/* Resolving ends the incident; it is green before it is pressed. */
+.btn-resolve {
+  border-color: transparent;
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--ok-text);
+}
+
+.btn-resolve:hover:not(:disabled) {
+  border-color: transparent;
+  background: rgba(52, 211, 153, 0.26);
+}
+
+.resolve-input {
+  font-size: 13px;
+  height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.banner-danger {
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 77, 94, 0.32);
+  background: rgba(255, 77, 94, 0.1);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffb3ba;
+}
+
+/* Admin, role and count pills: small and set, like the card pills. Colour comes from the
+   tone class beside it. */
+.pill-auth,
+.pill-role {
+  font-size: 11px;
+  padding: 3px 9px;
+  justify-self: start;
+}
+
+.pill-auth { font-weight: 600; }
+
+.pill-accent.pill-auth { color: #d6c2ff; }
+
+/* --- incidents list --- */
+
+.incident-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border-row);
+  transition: background 120ms;
+}
+
+.incident-row:last-child { border-bottom: none; }
+.incident-row:hover { background: #10101a; }
+
+.incident-row > .badge-sev,
+.incident-row > .pill { flex: none; }
+
+.incident-main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 1 240px;
+  min-width: min(100%, 200px);
+}
+
+.incident-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.incident-title {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: 500 14px var(--sans);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.incident-title:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-text);
+}
+
+.incident-raised {
+  font: 400 11px var(--mono);
+  color: var(--muted);
+}
+
+.incident-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.incident-actions button {
+  font: 600 12px var(--sans);
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+.incident-actions button:not(.btn-resolve) { border-color: var(--border-loud); }
+
+.incident-actions button:not(.btn-resolve):not(.btn-investigate):hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.incident-done {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* --- incident detail --- */
+
+.back-link {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.back-link:hover { color: var(--text); }
+
+/* Tinted from the top by how much trouble the incident is in (set inline as --hero-tint),
+   fading to the panel colour so the tint never reaches the step trail. */
+.incident-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--hero-tint, transparent), var(--panel) 68%);
+}
+
+.incident-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.incident-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: min(100%, 260px);
+}
+
+.incident-hero-tags {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.incident-ref {
+  font: 400 12px var(--mono);
+  color: var(--muted);
+}
+
+.incident-hero-title {
+  font-size: 26px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.incident-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-hero {
+  font: 600 13px var(--sans);
+  padding: 10px 15px;
+}
+
+.incident-hero-actions .resolve-input { height: 40px; font-size: 14px; }
+
+.step-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 14px;
+}
+
+.step-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #2a2a36;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #0a0a10;
+  flex: none;
+}
+
+.step-mark.is-done {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.step-label.is-done { color: var(--text); }
+
+.step-line {
+  width: 34px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.step-line.is-done { background: var(--accent); }
+
+/* A tier that went out and reached somebody. */
+.tier-mark.is-fired {
+  border-color: rgba(134, 59, 255, 0.5);
+  background: rgba(134, 59, 255, 0.18);
+  color: #d6c2ff;
+}
+
+.tier-none {
+  padding-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* --- login --- */
+
+.login-page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--bg);
+}
+
+.login-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 56px;
+  background: linear-gradient(160deg, #160b2e 0%, #0a0714 60%, var(--bg) 100%);
+}
+
+.login-hero .brand { gap: 12px; padding: 0; }
+.login-hero .brand-mark { width: 26px; height: 26px; }
+.login-hero-brand { font-size: 17px; }
+
+.login-hero-copy {
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-eyebrow {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.login-headline {
+  font-size: 42px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+
+.login-blurb {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.login-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  font: 400 12px var(--mono);
+  color: var(--muted);
+}
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 372px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.login-form-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-title {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.login-sub {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.login-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.login-submit {
+  font: 600 15px var(--sans);
+  padding: 13px 18px;
+  border-radius: 10px;
+  transition: background 140ms, transform 140ms;
+}
+
+.login-submit:hover:not(:disabled) { transform: translateY(-1px); }
+
+.login-foot {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* On a phone the hero is a header, not a column: keep the message, drop the height. */
+@media (max-width: 860px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-hero { padding: 28px 20px; gap: 24px; }
+  .login-headline { font-size: 30px; }
+  .login-panel { padding: 32px 16px 48px; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-submit:hover:not(:disabled) { transform: none; }
+}
+
+/* --- staff --- */
+
+.coverage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.coverage-label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.coverage .pill {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) 140px 140px 110px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+}
+
+.staff-grid-head {
+  border-bottom: 1px solid var(--border-inner);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.staff-row { border-bottom: 1px solid var(--border-row); }
+
+/* Departed people stay listed, so history still names them, but recede. */
+.staff-row.is-departed { opacity: 0.55; }
+
+.staff-row.is-departed .avatar {
+  background: var(--border-shell);
+  color: var(--muted);
+}
+
+.staff-person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.staff-person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.staff-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.staff-email {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staff-note {
+  justify-self: start;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.staff-action {
+  justify-self: end;
+  font-size: 12px;
+}
+
+.staff-action .link-button { font: 500 12px var(--sans); }
+
+.panel-head .link-button { font: 500 12px var(--sans); }
+
+@media (max-width: 860px) {
+  .staff-grid {
+    grid-template-columns: auto auto 1fr;
+    row-gap: 8px;
+  }
+  .staff-grid-head { display: none; }
+  .staff-person { grid-column: 1 / -1; }
+  .staff-action { grid-column: 3; }
+}
+
+/* --- field hints --- */
+
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-hint {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--border-loud);
+  display: inline-grid;
+  place-items: center;
+  font: 600 9px var(--sans);
+  color: var(--muted);
+  cursor: help;
+  outline: none;
+}
+
+.field-hint:hover,
+.field-hint:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Opens downward over the input; see FieldHint for why. Plain case, because the label it
+   sits in is uppercase. */
+.field-hint-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -8px;
+  z-index: 10;
+  width: max-content;
+  max-width: 240px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-loud);
+  background: var(--raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font: 400 12px/1.45 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.field-hint:hover .field-hint-pop,
+.field-hint:focus-visible .field-hint-pop {
+  visibility: visible;
+  opacity: 1;
 }

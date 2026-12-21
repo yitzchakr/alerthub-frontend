@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { listIncidents } from '../api/incidents';
 import { getCurrentOnCall } from '../api/onCall';
 import { describeError } from '../api/problem';
+import { IconWarning } from '../components/icons';
+import { severityBadge, severityBar, statusPill } from '../incidentStyle';
+import { untilOf } from '../format';
 import { listServices } from '../api/services';
 import {
   IncidentSeverity,
@@ -22,29 +25,11 @@ interface Coverage {
   onCall: OnCallUserDto | null;
 }
 
-// Severity is a fixed code, so it gets the squared monospace badge and a matching stripe
-// down the row. Status is a state, and keeps the round pill. Keeping them visually
-// distinct is what lets the list be scanned by severity alone.
-const severityBadge: Record<IncidentSeverity, string> = {
-  [IncidentSeverity.P1_Critical]: 'badge-sev badge-sev-p1',
-  [IncidentSeverity.P2_High]: 'badge-sev badge-sev-p2',
-  [IncidentSeverity.P3_Medium]: 'badge-sev badge-sev-p3',
-  [IncidentSeverity.P4_Low]: 'badge-sev badge-sev-p4',
-};
-
-const severityBar: Record<IncidentSeverity, string> = {
-  [IncidentSeverity.P1_Critical]: 'var(--danger)',
-  [IncidentSeverity.P2_High]: 'var(--warn)',
-  [IncidentSeverity.P3_Medium]: 'var(--info)',
-  [IncidentSeverity.P4_Low]: 'var(--faint)',
-};
-
-const statusPill: Record<IncidentStatus, string> = {
-  [IncidentStatus.Triggered]: 'pill pill-danger',
-  [IncidentStatus.Acknowledged]: 'pill pill-warn',
-  [IncidentStatus.Investigating]: 'pill pill-info',
-  [IncidentStatus.Resolved]: 'pill pill-ok',
-};
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2);
+  return letters.toUpperCase();
+}
 
 /** How long something has been going on, in the coarsest unit that still means anything. */
 function ageOf(iso: string): string {
@@ -55,7 +40,6 @@ function ageOf(iso: string): string {
 }
 
 export function OverviewPage() {
-  const [services, setServices] = useState<ServiceSummaryDto[]>([]);
   const [open, setOpen] = useState<OpenIncident[]>([]);
   const [coverage, setCoverage] = useState<Coverage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,7 +53,6 @@ export function OverviewPage() {
     // was pointed at hundreds.
     listServices()
       .then(async (loaded) => {
-        setServices(loaded);
 
         const perService = await Promise.all(
           loaded.map(async (service) => {
@@ -104,6 +87,9 @@ export function OverviewPage() {
   const critical = open.filter((i) => i.severity === IncidentSeverity.P1_Critical);
   const covered = coverage.filter((c) => c.onCall !== null);
   const gaps = coverage.filter((c) => c.onCall === null);
+  const affected = new Set(open.map((i) => i.serviceId)).size;
+  // `open` is sorted by severity then age, so the first critical one is the oldest.
+  const oldestCritical = critical[0];
 
   const today = new Date().toLocaleDateString(undefined, {
     weekday: 'long',
@@ -128,141 +114,160 @@ export function OverviewPage() {
 
       {error && <p className="error-text">{error}</p>}
 
+      {/* Green at zero is deliberate: an empty count here is the result you want, so it
+          should read as one rather than as missing data. */}
       <div className="stat-grid">
         <div className="stat">
           <span className="stat-label">Open incidents</span>
-          <span className={`stat-value${open.length ? ' stat-value-danger' : ''}`}>
-            {open.length}
+          <span className="stat-figure">
+            <span className={`stat-value ${open.length ? 'stat-value-danger' : 'stat-value-ok'}`}>
+              {open.length}
+            </span>
+            <span className="stat-unit">active</span>
           </span>
           <span className="stat-foot">
-            across {services.length} {services.length === 1 ? 'service' : 'services'}
+            {open.length
+              ? `across ${affected} ${affected === 1 ? 'service' : 'services'}`
+              : 'all clear'}
           </span>
         </div>
 
         <div className="stat">
           <span className="stat-label">Unacknowledged</span>
-          <span className={`stat-value${unacknowledged.length ? ' stat-value-warn' : ''}`}>
-            {unacknowledged.length}
+          <span className="stat-figure">
+            <span
+              className={`stat-value ${unacknowledged.length ? 'stat-value-critical' : 'stat-value-ok'}`}
+            >
+              {unacknowledged.length}
+            </span>
+            <span className="stat-unit">paging now</span>
           </span>
           <span className="stat-foot">
-            {unacknowledged.length ? 'still escalating' : 'every incident has an owner'}
+            {unacknowledged.length ? 'escalation still climbing' : 'everything is owned'}
           </span>
         </div>
 
         <div className="stat">
           <span className="stat-label">Critical open</span>
-          <span className={`stat-value${critical.length ? ' stat-value-danger' : ''}`}>
-            {critical.length}
+          <span className="stat-figure">
+            <span className={`stat-value ${critical.length ? 'stat-value-critical' : 'stat-value-ok'}`}>
+              {critical.length}
+            </span>
+            <span className="stat-unit">P1</span>
           </span>
-          <span className="stat-foot">P1 only</span>
+          <span className="stat-foot">
+            {oldestCritical ? `oldest raised ${ageOf(oldestCritical.createdAt)} ago` : 'none open'}
+          </span>
         </div>
 
         <div className="stat">
-          <span className="stat-label">On-call coverage</span>
-          <span className={`stat-value${gaps.length ? ' stat-value-warn' : ' stat-value-ok'}`}>
-            {covered.length}
-            <span className="stat-unit">of {coverage.length}</span>
+          <span className="stat-label">Coverage</span>
+          <span className="stat-figure">
+            <span className={`stat-value ${gaps.length ? 'stat-value-warn' : 'stat-value-ok'}`}>
+              {covered.length}/{coverage.length}
+            </span>
+            <span className="stat-unit">services</span>
           </span>
           <span className="stat-foot">
-            {gaps.length ? `${gaps.length} unstaffed right now` : 'every service is covered'}
+            {gaps.length === 0
+              ? 'every service is covered'
+              : gaps.length === 1
+                ? `${gaps[0].service.name} has no shift now`
+                : `${gaps.length} services have no shift now`}
           </span>
         </div>
       </div>
 
       <div className="overview-grid">
-        <div className="overview-col">
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Active incidents</h2>
-              <span className="muted">{open.length} open</span>
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Active incidents</h2>
+            <span className="panel-count">{open.length} open</span>
+          </div>
+          {loading && open.length === 0 ? (
+            <p className="panel-empty">Loading...</p>
+          ) : open.length === 0 ? (
+            <div className="panel-allclear">
+              <span className="panel-allclear-head">Nothing is paging</span>
+              <span className="panel-row-meta">Every incident on these services is resolved.</span>
             </div>
-            {loading && open.length === 0 ? (
-              <p className="panel-empty">Loading...</p>
-            ) : open.length === 0 ? (
-              <div className="panel-allclear">
-                <span className="panel-allclear-head">Nothing is paging</span>
-                <span className="panel-row-meta">Every incident on these services is resolved.</span>
-              </div>
-            ) : (
-              open.slice(0, 6).map((incident) => (
-                <div key={incident.id} className="panel-row">
-                  <span
-                    className="sev-bar"
-                    style={{ background: severityBar[incident.severity] }}
-                    aria-hidden="true"
-                  />
-                  <div className="panel-row-main">
-                    <Link to={`/incidents/${incident.id}`} className="panel-row-title">
-                      {incident.title}
-                    </Link>
-                    <span className="panel-row-meta">
-                      <span>{incident.serviceName}</span>
-                      <span className="rule">·</span>
-                      <span className="mono">{ageOf(incident.createdAt)}</span>
-                    </span>
-                  </div>
-                  <div className="panel-row-aside">
-                    <span className={severityBadge[incident.severity]}>
-                      {IncidentSeverityLabel[incident.severity].split(' ')[0]}
-                    </span>
-                    <span className={statusPill[incident.status]}>
-                      {IncidentStatusLabel[incident.status]}
-                    </span>
-                  </div>
+          ) : (
+            open.slice(0, 6).map((incident) => (
+              <div key={incident.id} className="panel-row">
+                <span
+                  className="sev-bar"
+                  style={{ background: severityBar[incident.severity] }}
+                  aria-hidden="true"
+                />
+                <div className="panel-row-main">
+                  <Link to={`/incidents/${incident.id}`} className="panel-row-title">
+                    {incident.title}
+                  </Link>
+                  <span className="panel-row-meta">
+                    <span>{incident.serviceName}</span>
+                    <span className="rule">·</span>
+                    <span className="mono">{ageOf(incident.createdAt)}</span>
+                  </span>
                 </div>
-              ))
-            )}
-          </section>
-        </div>
+                <div className="panel-row-aside">
+                  <span className={severityBadge[incident.severity]}>
+                    {IncidentSeverityLabel[incident.severity].split(' ')[0]}
+                  </span>
+                  <span className={statusPill[incident.status]}>
+                    {IncidentStatusLabel[incident.status]}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </section>
 
         <div className="overview-col">
           <section className="panel">
             <div className="panel-head">
-              <h2>On call now</h2>
-              <span className="muted">{zone}</span>
+              <h2>On call right now</h2>
             </div>
             {coverage.length === 0 ? (
               <p className="panel-empty">{loading ? 'Loading...' : 'No services yet.'}</p>
             ) : (
               coverage.map(({ service, onCall }) => (
-                <div key={service.id} className="panel-row">
+                <div key={service.id} className="panel-row panel-row-person">
+                  <span className={`avatar avatar-row${onCall ? '' : ' avatar-empty'}`}>
+                    {onCall ? initialsOf(onCall.displayName) : '!'}
+                  </span>
                   <div className="panel-row-main">
-                    <span className="panel-row-title">{service.name}</span>
-                    <span className="panel-row-meta">
-                      {onCall ? onCall.email : 'nobody scheduled'}
+                    <span className={`panel-row-name${onCall ? '' : ' is-gap'}`}>
+                      {onCall ? onCall.displayName : 'Nobody on call'}
                     </span>
-                  </div>
-                  <div className="panel-row-aside">
-                    {onCall ? (
-                      <span className="pill pill-quiet">{onCall.displayName}</span>
-                    ) : (
-                      <span className="pill pill-warn">gap</span>
-                    )}
+                    <span className="panel-row-meta panel-row-meta-clip">
+                      {service.name} · {onCall ? untilOf(onCall.shiftEndUtc) : 'unstaffed'}
+                    </span>
                   </div>
                 </div>
               ))
             )}
+            <Link to="/on-call" className="panel-foot">
+              Manage roster
+            </Link>
           </section>
 
           {/* An unstaffed service is not an error state — it is the thing worth knowing
               before an incident finds it for you. */}
           {gaps.length > 0 && (
-            <section className="panel panel-attention">
-              <div className="panel-head">
-                <h2>Unstaffed right now</h2>
+            <section className="panel-attention">
+              <div className="panel-attention-head">
+                <IconWarning />
+                <h2>Coverage gaps</h2>
               </div>
               {gaps.map(({ service }) => (
-                <div key={service.id} className="panel-row">
-                  <div className="panel-row-main">
-                    <span className="panel-row-title">{service.name}</span>
-                    <span className="panel-row-meta">
-                      An incident here escalates to whoever a tier names directly, and to
-                      nobody at all if it only names the rota.
-                    </span>
-                  </div>
-                  <div className="panel-row-aside">
-                    <Link to="/on-call">Fix</Link>
-                  </div>
+                <div key={service.id} className="panel-attention-item">
+                  <span className="panel-attention-title">
+                    {service.name} — no shift covering now
+                  </span>
+                  <span className="panel-attention-detail">
+                    A tier that names a person directly still pages them; a tier that only
+                    names the rota reaches nobody until a shift covers this moment.
+                  </span>
                 </div>
               ))}
             </section>

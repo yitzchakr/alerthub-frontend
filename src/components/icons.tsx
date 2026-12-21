@@ -61,6 +61,13 @@ export const IconSignOut = () => (
   </svg>
 );
 
+export const IconWarning = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" aria-hidden="true">
+    <path d="M8 1.8 1.6 12.6h12.8L8 1.8Z" />
+    <path d="M8 6.2v3M8 11.2h.01" />
+  </svg>
+);
+
 export const BrandMark = () => (
   <svg className="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M13.2 2 3.6 13.6c-.5.6-.1 1.5.7 1.5h5.3l-1.6 7.2c-.2.9 1 1.4 1.5.7l9.6-11.6c.5-.6.1-1.5-.7-1.5h-5.3l1.6-7.2c.2-.9-1-1.4-1.5-.7Z" fill="#863bff" />

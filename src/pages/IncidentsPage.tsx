@@ -18,29 +18,7 @@ import {
 } from '../api/types';
 import type { IncidentSummaryDto, ServiceSummaryDto } from '../api/types';
 import { useAuth } from '../context/AuthContext';
-
-/** Severity is a code: squared monospace badge, and a stripe down the row. */
-const severityBadge: Record<IncidentSeverity, string> = {
-  [IncidentSeverity.P1_Critical]: 'badge-sev badge-sev-p1',
-  [IncidentSeverity.P2_High]: 'badge-sev badge-sev-p2',
-  [IncidentSeverity.P3_Medium]: 'badge-sev badge-sev-p3',
-  [IncidentSeverity.P4_Low]: 'badge-sev badge-sev-p4',
-};
-
-const severityBar: Record<IncidentSeverity, string> = {
-  [IncidentSeverity.P1_Critical]: 'var(--danger)',
-  [IncidentSeverity.P2_High]: 'var(--warn)',
-  [IncidentSeverity.P3_Medium]: 'var(--info)',
-  [IncidentSeverity.P4_Low]: 'var(--faint)',
-};
-
-/** Status is a state: round pill. */
-const statusPill: Record<IncidentStatus, string> = {
-  [IncidentStatus.Triggered]: 'pill pill-danger',
-  [IncidentStatus.Acknowledged]: 'pill pill-warn',
-  [IncidentStatus.Investigating]: 'pill pill-info',
-  [IncidentStatus.Resolved]: 'pill pill-ok',
-};
+import { severityBadge, severityBar, statusPill } from '../incidentStyle';
 
 type Filter = 'open' | IncidentStatus | 'all';
 
@@ -190,7 +168,7 @@ export function IncidentsPage() {
       {error && <p className="error-text">{error}</p>}
 
       <div className="inline-form">
-        <button onClick={() => setAdding((open) => !open)}>
+        <button className="btn-raised" onClick={() => setAdding((open) => !open)}>
           {adding ? 'Cancel' : '+ Report incident'}
         </button>
       </div>

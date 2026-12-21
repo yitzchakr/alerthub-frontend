@@ -6,6 +6,7 @@ import { getCurrentOnCall } from '../api/onCall';
 import { describeError } from '../api/problem';
 import { createService, listServices } from '../api/services';
 import { IncidentSeverity, IncidentStatus } from '../api/types';
+import { untilOf } from '../format';
 import type { OnCallUserDto, ServiceSummaryDto } from '../api/types';
 
 /** What a card needs beyond the service row itself, gathered per service. */
@@ -98,7 +99,7 @@ export function ServicesPage() {
           <h1>Services</h1>
           <p className="page-sub">Each service routes its alerts through one escalation policy.</p>
         </div>
-        <button onClick={() => setAdding((open) => !open)}>
+        <button className="btn-raised" onClick={() => setAdding((open) => !open)}>
           {adding ? 'Cancel' : '+ New service'}
         </button>
       </div>
@@ -120,9 +121,9 @@ export function ServicesPage() {
       )}
 
       {loading && cards.length === 0 ? (
-        <p className="muted">Loading...</p>
+        <p className="page-empty">Loading...</p>
       ) : cards.length === 0 ? (
-        <p className="muted">No services yet.</p>
+        <p className="page-empty">No services yet.</p>
       ) : (
         <div className="service-grid">
           {cards.map((card) => {
@@ -153,13 +154,13 @@ export function ServicesPage() {
                   <span
                     className={
                       card.open === 0
-                        ? 'pill pill-ok'
+                        ? 'pill pill-sm pill-ok'
                         : card.worst === IncidentSeverity.P1_Critical
-                          ? 'pill pill-danger'
-                          : 'pill pill-warn'
+                          ? 'pill pill-sm pill-danger'
+                          : 'pill pill-sm pill-warn'
                     }
                   >
-                    {card.open === 0 ? 'No open incidents' : `${card.open} open`}
+                    {card.open === 0 ? 'no open incidents' : `${card.open} open`}
                   </span>
                   {/* The design also carries the policy name here. ServiceSummaryDto has no
                       policy reference yet, so the pill stays off rather than inventing one. */}
@@ -169,11 +170,13 @@ export function ServicesPage() {
                   {card.onCall ? (
                     <>
                       <span className="avatar avatar-sm">{initialsOf(card.onCall.displayName)}</span>
-                      <span className="service-oncall">{card.onCall.displayName} on call</span>
+                      <span className="service-oncall">
+                        {card.onCall.displayName} on call {untilOf(card.onCall.shiftEndUtc)}
+                      </span>
                     </>
                   ) : (
                     <>
-                      <span className="avatar avatar-sm avatar-empty">—</span>
+                      <span className="avatar avatar-sm avatar-empty">!</span>
                       <span className="service-oncall service-oncall-gap">Nobody on call</span>
                     </>
                   )}
