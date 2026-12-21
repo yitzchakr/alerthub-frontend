@@ -7,6 +7,7 @@ import { IncidentDetailPage } from './pages/IncidentDetailPage';
 import { IncidentsPage } from './pages/IncidentsPage';
 import { LoginPage } from './pages/LoginPage';
 import { OnCallPage } from './pages/OnCallPage';
+import { OverviewPage } from './pages/OverviewPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { StaffPage } from './pages/StaffPage';
 
@@ -16,6 +17,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
+          <Route path="/overview" element={<OverviewPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/:serviceId/incidents" element={<IncidentsPage />} />
           <Route path="/incidents/:incidentId" element={<IncidentDetailPage />} />
@@ -24,7 +26,7 @@ function App() {
           <Route element={<AdminRoute />}>
             <Route path="/staff" element={<StaffPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/services" replace />} />
+          <Route path="*" element={<Navigate to="/overview" replace />} />
         </Route>
       </Route>
     </Routes>

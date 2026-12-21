@@ -20,14 +20,15 @@ export interface CreateUserRequest {
   email: string;
   password: string;
   permissionRole: PermissionRole;
-  escalationRole: EscalationRole;
+  /** Null means no role sweep pages them. They remain reachable by name and by rota. */
+  escalationRole: EscalationRole | null;
 }
 
 export interface CreateUserResponse {
   id: string;
   displayName: string;
   permissionRole: PermissionRole;
-  escalationRole: EscalationRole;
+  escalationRole: EscalationRole | null;
   createdAt: string;
 }
 

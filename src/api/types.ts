@@ -38,6 +38,9 @@ export const PermissionRoleLabel: Record<PermissionRole, string> = {
  * from PermissionRole on purpose: the two used to be one field, so granting somebody Admin
  * to let them edit a policy also silently added them to every tier that paged Admin.
  *
+ * Null is a legitimate value and means no sweep reaches them. It is narrower than "never
+ * paged" — they are still reached by being named on a tier, or by being on the rota.
+ *
  * The two vocabularies share no value name, which is what keeps that confusion from coming
  * back. Manager holds the ordinal the old Admin held.
  */
@@ -250,7 +253,7 @@ export interface UserSummaryDto {
   displayName: string;
   email: string;
   permissionRole: PermissionRole;
-  escalationRole: EscalationRole;
+  escalationRole: EscalationRole | null;
   /** Null while they are still staff. Set records a departure; users are never deleted. */
   deactivatedAt: string | null;
 }
